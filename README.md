@@ -2,10 +2,11 @@
 
 Small RTL personal expense app scaffolded with React + TypeScript + Vite.
 
-## Current status (step 3)
+## Current status (step 4)
 - Add expense: title, positive integer amount (tomans), category
 - Show expense list, total amount, and delete button for each expense
 - Expenses are saved in browser localStorage and restored after refresh
+- Input validation and mobile-friendly responsive layout
 - No server, no database, no authentication
 
 ## Local run
@@ -38,6 +39,11 @@ npm test
 ## Step 3 acceptance criteria
 1. Added expenses persist in localStorage and appear again after page refresh.
 2. Deleting an expense updates both the list and the persisted data.
+
+## Step 4 acceptance criteria
+1. Invalid amounts (empty, zero, negative, non-integer, non-numeric) are rejected with a visible message.
+2. On narrow screens, the form and expense rows remain readable and usable.
+3. Final checks pass: `npm test` and `npm run build`.
 
 ## Publishing to Vercel (static)
 1. Create a GitHub repository and push this project to it.

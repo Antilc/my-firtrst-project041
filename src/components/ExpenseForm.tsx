@@ -41,6 +41,7 @@ export function ExpenseForm({
           inputMode="numeric"
           min={1}
           step={1}
+          required
           value={amount}
           onChange={(e) => onAmountChange(e.target.value)}
           placeholder="e.g. 150000"
