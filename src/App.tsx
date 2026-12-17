@@ -1,0 +1,53 @@
+import { useState } from 'react'
+import { ExpenseForm } from './components/ExpenseForm'
+import { ExpenseList } from './components/ExpenseList'
+import {
+  CATEGORIES,
+  createExpense,
+  validateExpenseDraft,
+  type Category,
+  type Expense,
+} from './features/expenses/expenseLogic'
+
+function App() {
+  const [title, setTitle] = useState('')
+  const [amount, setAmount] = useState('')
+  const [category, setCategory] = useState<Category>(CATEGORIES[0])
+  const [error, setError] = useState('')
+  const [expenses, setExpenses] = useState<Expense[]>([])
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+
+    const result = validateExpenseDraft({ title, amount, category })
+    if (!result.ok) {
+      setError(result.error)
+      return
+    }
+
+    setExpenses((prev) => [createExpense(result.value), ...prev])
+    setTitle('')
+    setAmount('')
+    setCategory(CATEGORIES[0])
+    setError('')
+  }
+
+  return (
+    <main className="container">
+      <h1>Expense Lab</h1>
+      <ExpenseForm
+        title={title}
+        amount={amount}
+        category={category}
+        error={error}
+        onTitleChange={setTitle}
+        onAmountChange={setAmount}
+        onCategoryChange={setCategory}
+        onSubmit={handleSubmit}
+      />
+      <ExpenseList expenses={expenses} />
+    </main>
+  )
+}
+
+export default App
