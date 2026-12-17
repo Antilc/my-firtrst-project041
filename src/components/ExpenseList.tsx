@@ -1,13 +1,16 @@
+import { calculateTotal } from '../features/expenses/expenseLogic'
 import type { Expense } from '../features/expenses/expenseLogic'
 
 type Props = {
   expenses: Expense[]
+  onDelete: (id: string) => void
 }
 
-export function ExpenseList({ expenses }: Props) {
+export function ExpenseList({ expenses, onDelete }: Props) {
   return (
     <section className="list-section">
       <h2>Expenses</h2>
+      <p className="total">Total: {calculateTotal(expenses).toLocaleString('fa-IR')} tomans</p>
       {expenses.length === 0 ? (
         <p className="empty">No expenses yet.</p>
       ) : (
@@ -21,6 +24,14 @@ export function ExpenseList({ expenses }: Props) {
               <span className="expense-amount">
                 {exp.amount.toLocaleString('fa-IR')} tomans
               </span>
+              <button
+                type="button"
+                className="delete-button"
+                onClick={() => onDelete(exp.id)}
+                aria-label={`Delete ${exp.title}`}
+              >
+                Delete
+              </button>
             </li>
           ))}
         </ul>

@@ -55,6 +55,27 @@ h2 { margin: 0 0 12px; font-size: 1.15rem; }
 
 .form button:hover { background: #115e59; }
 
+.total {
+  font-weight: 700;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 6px;
+}
+
+.delete-button {
+  background: transparent;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 4px 8px;
+}
+
+.delete-button:hover { background: #fef2f2; }
+
 .error {
   margin: 10px 0 0;
   color: #b91c1c;

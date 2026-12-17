@@ -32,6 +32,10 @@ function App() {
     setError('')
   }
 
+  function handleDelete(id: string) {
+    setExpenses((prev) => prev.filter((expense) => expense.id !== id))
+  }
+
   return (
     <main className="container">
       <h1>Expense Lab</h1>
@@ -45,7 +49,7 @@ function App() {
         onCategoryChange={setCategory}
         onSubmit={handleSubmit}
       />
-      <ExpenseList expenses={expenses} />
+      <ExpenseList expenses={expenses} onDelete={handleDelete} />
     </main>
   )
 }

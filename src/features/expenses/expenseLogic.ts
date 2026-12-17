@@ -51,3 +51,7 @@ export function createExpense(draft: { title: string; amount: number; category: 
     category: draft.category,
   }
 }
+
+export function calculateTotal(expenses: Expense[]): number {
+  return expenses.reduce((sum, expense) => sum + expense.amount, 0)
+}

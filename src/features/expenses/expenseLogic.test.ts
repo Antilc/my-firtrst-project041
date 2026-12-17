@@ -1,4 +1,4 @@
-import { validateExpenseDraft } from './expenseLogic.ts'
+import { calculateTotal, validateExpenseDraft, type Expense } from './expenseLogic.ts'
 
 function assert(condition: unknown, message: string): void {
   if (!condition) throw new Error(message)
@@ -22,4 +22,11 @@ export function runExpenseLogicTests(): void {
 
   assert(!validateExpenseDraft({ title: '  ', amount: '100', category: 'F' }).ok, 'empty title should fail')
   assert(!validateExpenseDraft({ title: 'lunch', amount: '100', category: 'bad' }).ok, 'unknown category should fail')
+
+  const items = [
+    { id: '1', title: 'a', amount: 100, category: 'F' },
+    { id: '2', title: 'b', amount: 250, category: 'T' },
+  ] as Expense[]
+  assert(calculateTotal(items) === 350, 'total should sum amounts')
+  assert(calculateTotal([]) === 0, 'empty total should be zero')
 }
