@@ -43,7 +43,7 @@ function App() {
 
   return (
     <main className="container">
-      <h1>Expense Lab</h1>
+      <h1>ثبت هزینه شخصی</h1>
       <ExpenseForm
         title={title}
         amount={amount}

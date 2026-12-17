@@ -25,17 +25,17 @@ export function ExpenseForm({
   return (
     <form className="form" onSubmit={onSubmit} noValidate>
       <label>
-        Title
+        عنوان
         <input
           type="text"
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
-          placeholder="e.g. lunch"
+          placeholder="مثلاً ناهار"
         />
       </label>
 
       <label>
-        Amount (tomans)
+        مبلغ (تومان)
         <input
           type="number"
           inputMode="numeric"
@@ -44,12 +44,12 @@ export function ExpenseForm({
           required
           value={amount}
           onChange={(e) => onAmountChange(e.target.value)}
-          placeholder="e.g. 150000"
+          placeholder="مثلاً ۱۵۰۰۰۰"
         />
       </label>
 
       <label>
-        Category
+        دسته بندی
         <select
           value={category}
           onChange={(e) => onCategoryChange(e.target.value as Category)}
@@ -62,7 +62,7 @@ export function ExpenseForm({
         </select>
       </label>
 
-      <button type="submit">Add expense</button>
+      <button type="submit">افزودن هزینه</button>
       {error && <p className="error" role="alert">{error}</p>}
     </form>
   )

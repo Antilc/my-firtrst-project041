@@ -1,4 +1,4 @@
-export const CATEGORIES = ['F', 'T', 'H', 'S', 'E', 'O'] as const
+export const CATEGORIES = ['خوراک', 'حمل و نقل', 'خانه', 'سلامت', 'تفریح', 'سایر'] as const
 
 export type Category = (typeof CATEGORIES)[number]
 
@@ -22,7 +22,7 @@ export type ValidationResult =
 export function validateExpenseDraft(draft: ExpenseDraft): ValidationResult {
   const title = draft.title.trim()
   if (!title) {
-    return { ok: false, error: 'title-required' }
+    return { ok: false, error: 'عنوان هزینه را وارد کنید.' }
   }
 
   const amountNumber = Number(draft.amount)
@@ -32,12 +32,12 @@ export function validateExpenseDraft(draft: ExpenseDraft): ValidationResult {
     !Number.isInteger(amountNumber) ||
     amountNumber <= 0
   ) {
-    return { ok: false, error: 'amount-invalid' }
+    return { ok: false, error: 'مبلغ باید یک عدد صحیح و مثبت (تومان) باشد.' }
   }
 
   const category = CATEGORIES.find((c) => c === draft.category)
   if (!category) {
-    return { ok: false, error: 'category-invalid' }
+    return { ok: false, error: 'دسته بندی را انتخاب کنید.' }
   }
 
   return { ok: true, value: { title, amount: amountNumber, category } }

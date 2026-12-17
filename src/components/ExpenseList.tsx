@@ -9,10 +9,10 @@ type Props = {
 export function ExpenseList({ expenses, onDelete }: Props) {
   return (
     <section className="list-section">
-      <h2>Expenses</h2>
-      <p className="total">Total: {calculateTotal(expenses).toLocaleString('fa-IR')} tomans</p>
+      <h2>فهرست هزینه ها</h2>
+      <p className="total">جمع کل: {calculateTotal(expenses).toLocaleString('fa-IR')} تومان</p>
       {expenses.length === 0 ? (
-        <p className="empty">No expenses yet.</p>
+        <p className="empty">هنوز هزینه ای ثبت نشده است.</p>
       ) : (
         <ul className="expense-list">
           {expenses.map((exp) => (
@@ -22,15 +22,15 @@ export function ExpenseList({ expenses, onDelete }: Props) {
                 <span className="expense-category">{exp.category}</span>
               </div>
               <span className="expense-amount">
-                {exp.amount.toLocaleString('fa-IR')} tomans
+                {exp.amount.toLocaleString('fa-IR')} تومان
               </span>
               <button
                 type="button"
                 className="delete-button"
                 onClick={() => onDelete(exp.id)}
-                aria-label={`Delete ${exp.title}`}
+                aria-label={`حذف ${exp.title}`}
               >
-                Delete
+                حذف
               </button>
             </li>
           ))}
