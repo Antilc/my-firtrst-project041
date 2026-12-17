@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ExpenseForm } from './components/ExpenseForm'
 import { ExpenseList } from './components/ExpenseList'
 import {
@@ -8,13 +8,18 @@ import {
   type Category,
   type Expense,
 } from './features/expenses/expenseLogic'
+import { loadExpenses, saveExpenses } from './features/expenses/expenseStorage'
 
 function App() {
   const [title, setTitle] = useState('')
   const [amount, setAmount] = useState('')
   const [category, setCategory] = useState<Category>(CATEGORIES[0])
   const [error, setError] = useState('')
-  const [expenses, setExpenses] = useState<Expense[]>([])
+  const [expenses, setExpenses] = useState<Expense[]>(loadExpenses)
+
+  useEffect(() => {
+    saveExpenses(expenses)
+  }, [expenses])
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
