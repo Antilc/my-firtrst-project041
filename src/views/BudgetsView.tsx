@@ -43,7 +43,7 @@ export function BudgetsView({ expenses, budgets, onChange }: Props) {
         <div className="panel-head">
           <div>
             <h2>بودجه کل ماهانه</h2>
-            <p>سقف هزینههای شما برای ماه جاری</p>
+            <p>سقف هزینه‌های شما برای ماه جاری</p>
           </div>
           <span className="badge">ماه جاری</span>
         </div>
@@ -75,7 +75,7 @@ export function BudgetsView({ expenses, budgets, onChange }: Props) {
         <div className="panel-head">
           <div>
             <h2>بودجه به ازای هر دسته</h2>
-            <p>با پر کردن هر دسته، نوار پیشرفت و هشدار آن نمایش داده میشود</p>
+            <p>با پر کردن هر دسته، نوار پیشرفت و هشدار آن نمایش داده می‌شود</p>
           </div>
         </div>
         <div className="budget-list">
@@ -114,7 +114,7 @@ export function BudgetsView({ expenses, budgets, onChange }: Props) {
           })}
         </div>
       </section>
-      <p className="hint-line"><Icon name="budgets" size={16} /> بودجهها فقط روی همین دستگاه ذخیره میشوند و بهصورت خودکار خالی نمیشوند.</p>
+      <p className="hint-line"><Icon name="budgets" size={16} /> بودجهها فقط روی همین دستگاه ذخیره می‌شوند و به‌صورت خودکار خالی نمی‌شوند.</p>
     </div>
   )
 }

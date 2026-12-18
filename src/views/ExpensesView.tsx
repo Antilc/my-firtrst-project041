@@ -66,7 +66,7 @@ export function ExpensesView({
             />
           </label>
           <label>
-            دسته بندی
+            دسته‌بندی
             <select
               value={filter.category}
               onChange={(e) => onFilterChange({ ...filter, category: e.target.value as Category | '' })}
@@ -89,9 +89,9 @@ export function ExpensesView({
           <label>
             مرتبسازی
             <select value={sort} onChange={(e) => onSortChange(e.target.value as SortMode)}>
-              <option value="newest">جدیدترین</option>
-              <option value="oldest">قدیمیترین</option>
-              <option value="amount">بیشترین مبلغ</option>
+              <option value="newest">جدید‌ترین</option>
+              <option value="oldest">قدیمی‌ترین</option>
+              <option value="amount">بیش‌ترین مبلغ</option>
             </select>
           </label>
         </div>
@@ -99,12 +99,12 @@ export function ExpensesView({
         {visible.length === 0 ? (
           <div className="empty-state">
             <Icon name="search" size={28} />
-            <p>هزینهای با این فیلترها پیدا نشد.</p>
+            <p>هزینه‌ای با این فیلترها پیدا نشد.</p>
           </div>
         ) : (
           <div className="table-card">
             <div className="table-head">
-              <span>عنوان</span><span>دسته بندی</span><span>تاریخ</span><span>مبلغ</span><span>عملیات</span>
+              <span>عنوان</span><span>دسته‌بندی</span><span>تاریخ</span><span>مبلغ</span><span>عملیات</span>
             </div>
             {visible.map((expense) => (
               <div className="table-row" key={expense.id}>

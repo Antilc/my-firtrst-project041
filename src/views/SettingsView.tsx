@@ -39,13 +39,13 @@ export function SettingsView({ theme, expenseCount, onToggleTheme, onReset }: Pr
 
       <section className="panel">
         <div className="panel-head"><h2>دادهها</h2></div>
-        <p className="setting-note">در حال حاضر {expenseCount.toLocaleString('fa-IR')} هزینه و بودجهها روی همین دستگاه ذخیره شدهاند.</p>
+        <p className="setting-note">در حال حاضر {expenseCount.toLocaleString('fa-IR')} هزینه و بودجهها روی همین دستگاه ذخیره‌شده‌اند.</p>
         <button type="button" className="danger-button" onClick={onReset}>
           <Icon name="trash" size={16} />
           پاک کردن تمام دادهها
         </button>
       </section>
-      <p className="hint-line">هزینهیار · نسخه ۱٫۰ · ساختهشده با React و Vite</p>
+      <p className="hint-line">هزینه‌یار · نسخه ۱٫۰ · ساخته‌شده با React و Vite</p>
     </div>
   )
 }

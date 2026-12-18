@@ -37,7 +37,7 @@ export function DashboardView({ expenses, budgets, onAdd, onEdit, onGoBudgets, o
 
   const stats: Array<{ label: string; value: string; hint: string; icon: IconName; tone: string }> = [
     { label: 'هزینه امروز', value: todayTotal.toLocaleString('fa-IR'), hint: 'تومان', icon: 'dashboard', tone: 'teal' },
-    { label: 'هزینه این ماه', value: monthTotal.toLocaleString('fa-IR'), hint: 'تومان', icon: 'expenses', tone: 'blue' },
+    { label: 'هزینه‌این ماه', value: monthTotal.toLocaleString('fa-IR'), hint: 'تومان', icon: 'expenses', tone: 'blue' },
     { label: 'میانگین روزانه', value: Math.round(average).toLocaleString('fa-IR'), hint: 'تومان در روز', icon: 'reports', tone: 'violet' },
     {
       label: budgets.total > 0 ? 'بودجه باقیمانده' : 'بودجه ماهانه',
@@ -65,7 +65,7 @@ export function DashboardView({ expenses, budgets, onAdd, onEdit, onGoBudgets, o
         <div className="panel-head">
           <div>
             <h2>بودجه این ماه</h2>
-            <p>نمایش میزان مصرف بودجه در مقایسه با هزینههای ثبتشده</p>
+            <p>نمایش میزان مصرف بودجه در مقایسه با هزینه‌های ثبت‌شده</p>
           </div>
           <button type="button" className="text-button" onClick={onGoBudgets}>مدیریت بودجه</button>
         </div>
@@ -85,13 +85,13 @@ export function DashboardView({ expenses, budgets, onAdd, onEdit, onGoBudgets, o
             </div>
           </>
         ) : (
-          <p className="empty">هنوز بودجهای تنظیم نکردهاید. با تنظیم بودجه، هزینههایتان را بهتر کنترل کنید.</p>
+          <p className="empty">هنوز بودجه‌ای تنظیم نکرده‌اید. با تنظیم بودجه، هزینه‌هایتان را بهتر کنترل کنید.</p>
         )}
       </section>
 
       <div className="two-column">
         <section className="panel">
-          <div className="panel-head"><h2>توزیع هزینههای ماه</h2></div>
+          <div className="panel-head"><h2>توزیع هزینه‌های ماه</h2></div>
           <DonutChart slices={slices} total={monthTotal} label="هزینه ماه" />
         </section>
         <section className="panel">
@@ -108,7 +108,7 @@ export function DashboardView({ expenses, budgets, onAdd, onEdit, onGoBudgets, o
         {recent.length === 0 ? (
           <div className="empty-state">
             <Icon name="expenses" size={28} />
-            <p>هنوز هزینهای ثبت نشده است.</p>
+            <p>هنوز هزینه‌ای ثبت نشده است.</p>
             <button type="button" className="primary-button" onClick={onAdd}>ثبت اولین هزینه</button>
           </div>
         ) : (

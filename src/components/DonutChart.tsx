@@ -30,7 +30,7 @@ export function DonutChart({ slices, total, label = 'جمع کل' }: Props) {
         </div>
       </div>
       {slices.length === 0 ? (
-        <p className="empty small">هنوز هزینهای برای نمایش نمودار وجود ندارد.</p>
+        <p className="empty small">هنوز هزینه‌ای برای نمایش نمودار وجود ندارد.</p>
       ) : (
         <ul className="donut-legend">
           {slices.map((slice) => (

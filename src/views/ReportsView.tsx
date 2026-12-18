@@ -37,9 +37,9 @@ export function ReportsView({ expenses }: Props) {
 
       <div className="two-column">
         <section className="panel">
-          <div className="panel-head"><h2>دستهبندیهای ماه جاری</h2></div>
+          <div className="panel-head"><h2>دسته‌بندی‌های ماه جاری</h2></div>
           {monthSlices.length === 0 ? (
-            <p className="empty">هزینهای برای ماه جاری ثبت نشده است.</p>
+            <p className="empty">هزینه‌ای برای ماه جاری ثبت نشده است.</p>
           ) : (
             <ul className="report-list">
               {monthSlices.map((slice) => (
@@ -56,9 +56,9 @@ export function ReportsView({ expenses }: Props) {
           )}
         </section>
         <section className="panel">
-          <div className="panel-head"><h2>پرمصرفترین هزینهها</h2></div>
+          <div className="panel-head"><h2>پرمصرف‌ترین هزینهها</h2></div>
           {top.length === 0 ? (
-            <p className="empty">هنوز هزینهای ثبت نشده است.</p>
+            <p className="empty">هنوز هزینه‌ای ثبت نشده است.</p>
           ) : (
             <ul className="report-list">
               {top.map((expense) => (
@@ -75,7 +75,7 @@ export function ReportsView({ expenses }: Props) {
           )}
         </section>
       </div>
-      <p className="hint-line">گزارشها بر اساس هزینههای ذخیرهشده در همین مرورگر محاسبه میشوند ({monthExpenses.length} هزینه در ماه جاری).</p>
+      <p className="hint-line">گزارشها بر اساس هزینه‌های ذخیره‌شده در همین مرورگر محاسبه می‌شوند ({monthExpenses.length} هزینه در ماه جاری).</p>
     </div>
   )
 }

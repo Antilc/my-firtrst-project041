@@ -157,7 +157,7 @@ export function validateExpenseDraft(draft: ExpenseDraft): ValidationResult {
 
   const category = CATEGORIES.find((c) => c === draft.category)
   if (!category) {
-    return { ok: false, error: 'دسته بندی را انتخاب کنید.' }
+    return { ok: false, error: 'دسته‌بندی را انتخاب کنید.' }
   }
 
   const date = parseJalaliDate(draft.date)

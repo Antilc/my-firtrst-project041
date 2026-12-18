@@ -21,8 +21,8 @@ export function Sidebar({ view, onChange }: Props) {
       <div className="brand">
         <span className="brand-mark">ت</span>
         <div>
-          <strong>هزینهیار</strong>
-          <small>مدیریت هزینههای شخصی</small>
+          <strong>هزینه‌یار</strong>
+          <small>مدیریت هزینه‌های شخصی</small>
         </div>
       </div>
       <nav className="nav" aria-label="منوی اصلی">

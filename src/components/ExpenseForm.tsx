@@ -57,7 +57,7 @@ export function ExpenseForm({
       </label>
 
       <label>
-        دسته بندی
+        دسته‌بندی
         <select
           value={category}
           onChange={(e) => onCategoryChange(e.target.value as Category)}

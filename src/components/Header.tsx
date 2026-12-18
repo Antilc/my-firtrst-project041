@@ -17,7 +17,7 @@ export function Header({ title, query, theme, onQueryChange, onAdd, onToggleThem
       <div className="greeting">
         <span className="eyebrow">{formatPersianDate(todayISO())}</span>
         <h1>{title}</h1>
-        <p>سلام 👋 امروز هم میتوانید هزینههایتان را زیر نظر داشته باشید.</p>
+        <p>سلام 👋 امروز هم می‌توانید هزینه‌هایتان را زیر نظر داشته باشید.</p>
       </div>
       <div className="topbar-actions">
         <label className="search-box">
