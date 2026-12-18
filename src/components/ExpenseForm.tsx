@@ -5,10 +5,14 @@ type Props = {
   title: string
   amount: string
   category: Category
+  date: string
   error: string
+  editing: boolean
   onTitleChange: (v: string) => void
   onAmountChange: (v: string) => void
   onCategoryChange: (v: Category) => void
+  onDateChange: (v: string) => void
+  onCancel: () => void
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void
 }
 
@@ -16,10 +20,14 @@ export function ExpenseForm({
   title,
   amount,
   category,
+  date,
   error,
+  editing,
   onTitleChange,
   onAmountChange,
   onCategoryChange,
+  onDateChange,
+  onCancel,
   onSubmit,
 }: Props) {
   return (
@@ -62,7 +70,24 @@ export function ExpenseForm({
         </select>
       </label>
 
-      <button type="submit">افزودن هزینه</button>
+      <label>
+        تاریخ
+        <input
+          type="date"
+          required
+          value={date}
+          onChange={(e) => onDateChange(e.target.value)}
+        />
+      </label>
+
+      <div className="form-actions">
+        <button type="submit">{editing ? 'ذخیره تغییرات' : 'افزودن هزینه'}</button>
+        {editing && (
+          <button type="button" className="cancel-button" onClick={onCancel}>
+            لغو ویرایش
+          </button>
+        )}
+      </div>
       {error && <p className="error" role="alert">{error}</p>}
     </form>
   )
