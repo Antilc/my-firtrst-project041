@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
+import { ReactiveBackground } from './components/ReactiveBackground'
 import { ExpenseForm } from './components/ExpenseForm'
 import { ExpenseList } from './components/ExpenseList'
 import { UndoToast } from './components/UndoToast'
 import {
   CATEGORIES,
   createExpense,
-  todayISO,
+  formatJalaliDate,
+  todayJalali,
   updateExpense,
   validateExpenseDraft,
   type Category,
@@ -17,7 +19,7 @@ function App() {
   const [title, setTitle] = useState('')
   const [amount, setAmount] = useState('')
   const [category, setCategory] = useState<Category>(CATEGORIES[0])
-  const [date, setDate] = useState(todayISO)
+  const [date, setDate] = useState(todayJalali)
   const [error, setError] = useState('')
   const [expenses, setExpenses] = useState<Expense[]>(loadExpenses)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -37,7 +39,7 @@ function App() {
     setTitle('')
     setAmount('')
     setCategory(CATEGORIES[0])
-    setDate(todayISO())
+    setDate(todayJalali())
     setEditingId(null)
     setError('')
   }
@@ -67,7 +69,7 @@ function App() {
     setTitle(expense.title)
     setAmount(String(expense.amount))
     setCategory(expense.category)
-    setDate(expense.date)
+    setDate(formatJalaliDate(expense.date))
     setEditingId(expense.id)
     setError('')
   }
@@ -87,31 +89,34 @@ function App() {
   }
 
   return (
-    <main className="container">
-      <h1>ثبت هزینه شخصی</h1>
-      <ExpenseForm
-        title={title}
-        amount={amount}
-        category={category}
-        date={date}
-        error={error}
-        editing={editingId !== null}
-        onTitleChange={setTitle}
-        onAmountChange={setAmount}
-        onCategoryChange={setCategory}
-        onDateChange={setDate}
-        onCancel={resetForm}
-        onSubmit={handleSubmit}
-      />
-      <ExpenseList expenses={expenses} onEdit={handleEdit} onDelete={handleDelete} />
-      {lastDeleted && (
-        <UndoToast
-          title={lastDeleted.title}
-          onUndo={handleUndo}
-          onDismiss={() => setLastDeleted(null)}
+    <>
+      <ReactiveBackground />
+      <main className="container">
+        <h1>ثبت هزینه شخصی</h1>
+        <ExpenseForm
+          title={title}
+          amount={amount}
+          category={category}
+          date={date}
+          error={error}
+          editing={editingId !== null}
+          onTitleChange={setTitle}
+          onAmountChange={setAmount}
+          onCategoryChange={setCategory}
+          onDateChange={setDate}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
         />
-      )}
-    </main>
+        <ExpenseList expenses={expenses} onEdit={handleEdit} onDelete={handleDelete} />
+        {lastDeleted && (
+          <UndoToast
+            title={lastDeleted.title}
+            onUndo={handleUndo}
+            onDismiss={() => setLastDeleted(null)}
+          />
+        )}
+      </main>
+    </>
   )
 }
 

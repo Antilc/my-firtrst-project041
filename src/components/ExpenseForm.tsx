@@ -71,12 +71,14 @@ export function ExpenseForm({
       </label>
 
       <label>
-        تاریخ
+        تاریخ شمسی
         <input
-          type="date"
+          type="text"
+          inputMode="numeric"
           required
           value={date}
           onChange={(e) => onDateChange(e.target.value)}
+          placeholder="مثلاً ۱۴۰۵/۰۹/۲۹"
         />
       </label>
 

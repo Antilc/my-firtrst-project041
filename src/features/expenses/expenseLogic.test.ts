@@ -1,7 +1,9 @@
 import {
   calculateTotal,
+  formatJalaliDate,
   formatPersianDate,
   isISODate,
+  parseJalaliDate,
   sortExpenses,
   todayISO,
   updateExpense,
@@ -18,28 +20,37 @@ export function runExpenseLogicTests(): void {
     title: '  ناهار  ',
     amount: '150000',
     category: 'خوراک',
-    date: '2026-04-10',
+    date: '۱۴۰۵/۰۹/۲۹',
   })
   assert(valid.ok, 'valid draft should pass')
   if (valid.ok) {
     assert(valid.value.title === 'ناهار', 'title should be trimmed')
     assert(valid.value.amount === 150000, 'amount should be a number')
     assert(valid.value.category === 'خوراک', 'category should be kept')
-    assert(valid.value.date === '2026-04-10', 'date should be kept')
+    assert(isISODate(valid.value.date), 'jalali date should become ISO date')
+    assert(parseJalaliDate(formatJalaliDate(valid.value.date)) === valid.value.date, 'date should roundtrip')
   }
 
   for (const amount of ['', '0', '-5', '12.5', 'abc']) {
     assert(
-      !validateExpenseDraft({ title: 'ناهار', amount, category: 'خوراک', date: '2026-04-10' }).ok,
+      !validateExpenseDraft({ title: 'ناهار', amount, category: 'خوراک', date: '۱۴۰۵/۰۹/۲۹' }).ok,
       'invalid amount should fail: ' + amount,
     )
   }
 
-  assert(!validateExpenseDraft({ title: '  ', amount: '100', category: 'خوراک', date: '2026-04-10' }).ok, 'empty title should fail')
-  assert(!validateExpenseDraft({ title: 'ناهار', amount: '100', category: 'نامعتبر', date: '2026-04-10' }).ok, 'unknown category should fail')
+  assert(!validateExpenseDraft({ title: '  ', amount: '100', category: 'خوراک', date: '۱۴۰۵/۰۹/۲۹' }).ok, 'empty title should fail')
+  assert(!validateExpenseDraft({ title: 'ناهار', amount: '100', category: 'نامعتبر', date: '۱۴۰۵/۰۹/۲۹' }).ok, 'unknown category should fail')
   assert(!validateExpenseDraft({ title: 'ناهار', amount: '100', category: 'خوراک', date: '' }).ok, 'empty date should fail')
-  assert(!validateExpenseDraft({ title: 'ناهار', amount: '100', category: 'خوراک', date: '2026-2-1' }).ok, 'bad date format should fail')
+  assert(!validateExpenseDraft({ title: 'ناهار', amount: '100', category: 'خوراک', date: '۱۴۰۵/۱۳/۰۱' }).ok, 'invalid month should fail')
+  assert(!validateExpenseDraft({ title: 'ناهار', amount: '100', category: 'خوراک', date: '۱۴۰۵/۰۹/۳۱' }).ok, 'invalid day should fail')
   assert(!validateExpenseDraft({ title: 'ناهار', amount: '100', category: 'خوراک', date: 'not-a-date' }).ok, 'invalid date should fail')
+  assert(validateExpenseDraft({ title: 'ناهار', amount: '100', category: 'خوراک', date: '1405/9/29' }).ok, 'latin digits should work')
+
+  for (const iso of ['2026-12-18', '2024-03-20', '2025-06-21', '2026-03-21', '2023-09-23']) {
+    assert(parseJalaliDate(formatJalaliDate(iso)) === iso, 'date should roundtrip: ' + iso)
+  }
+  assert(formatJalaliDate('2026-12-10') === '۱۴۰۵/۰۹/۱۹', 'known jalali date should match')
+  assert(formatPersianDate('2026-12-10') === '۱۹ آذر ۱۴۰۵', 'persian date should match')
 
   const items = [
     { id: '1', title: 'الف', amount: 100, category: 'خوراک', date: '2026-04-01' },
@@ -62,7 +73,5 @@ export function runExpenseLogicTests(): void {
   assert(isISODate('2026-04-10'), 'iso date should be valid')
   assert(!isISODate('2026-99-99'), 'impossible date should be invalid')
   assert(/^\d{4}-\d{2}-\d{2}$/.test(todayISO()), 'todayISO should be ISO date')
-  const formatted = formatPersianDate('2026-04-10')
-  assert(typeof formatted === 'string' && formatted.length > 0, 'format should return text')
-  assert(formatted !== '', 'formatted date should not be empty')
+  assert(/^[۰-۹]{4}\/[۰-۹]{2}\/[۰-۹]{2}$/.test(formatJalaliDate(todayISO())), 'today jalali date should be formatted')
 }

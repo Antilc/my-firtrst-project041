@@ -2,7 +2,9 @@
   font-family: Tahoma, "Segoe UI", sans-serif;
   line-height: 1.5;
   color: #1f2937;
-  background: #f3f4f6;
+  background: #f8fafc;
+  --mouse-x: 0;
+  --mouse-y: 0;
 }
 
 * { box-sizing: border-box; }
@@ -10,12 +12,88 @@
 body {
   margin: 0;
   padding: 24px 16px;
+  background: transparent;
+}
+
+.reactive-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 55%, #fae8ff 100%);
+}
+
+.reactive-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at calc(50% + var(--mouse-x) * 18%) calc(42% + var(--mouse-y) * 18%),
+    rgba(255, 255, 255, 0.75),
+    transparent 55%
+  );
+}
+
+.orb-wrap { position: absolute; }
+
+.wrap-a { top: -14vmax; right: -10vmax; animation: drift-a 16s ease-in-out infinite alternate; }
+.wrap-b { bottom: -16vmax; left: -12vmax; animation: drift-b 20s ease-in-out infinite alternate; }
+.wrap-c { top: 28%; left: 38%; animation: drift-c 24s ease-in-out infinite alternate; }
+
+.orb {
+  display: block;
+  width: 40vmax;
+  height: 40vmax;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.5;
+  transition: transform 180ms ease-out;
+}
+
+.orb-a {
+  background: #5eead4;
+  transform: translate(calc(var(--mouse-x) * 34px), calc(var(--mouse-y) * 34px));
+}
+
+.orb-b {
+  background: #93c5fd;
+  transform: translate(calc(var(--mouse-x) * -42px), calc(var(--mouse-y) * -42px));
+}
+
+.orb-c {
+  width: 26vmax;
+  height: 26vmax;
+  background: #f9a8d4;
+  transform: translate(calc(var(--mouse-x) * 24px), calc(var(--mouse-y) * -24px));
+}
+
+@keyframes drift-a {
+  from { transform: translate(0, 0); }
+  to { transform: translate(5vmax, 4vmax); }
+}
+
+@keyframes drift-b {
+  from { transform: translate(0, 0); }
+  to { transform: translate(-4vmax, -5vmax); }
+}
+
+@keyframes drift-c {
+  from { transform: translate(0, 0); }
+  to { transform: translate(3vmax, -4vmax); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-wrap { animation: none; }
+  .orb { transition: none; }
 }
 
 .container {
+  position: relative;
+  z-index: 1;
   max-width: 640px;
   margin: 0 auto;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.94);
   padding: 24px;
   border-radius: 10px;
   border: 1px solid #e5e7eb;
