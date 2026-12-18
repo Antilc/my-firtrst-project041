@@ -189,3 +189,122 @@ export function sortExpenses(expenses: Expense[]): Expense[] {
 export function calculateTotal(expenses: Expense[]): number {
   return expenses.reduce((sum, expense) => sum + expense.amount, 0)
 }
+
+export function monthKey(iso: string): string {
+  return iso.slice(0, 7)
+}
+
+export function currentMonthKey(): string {
+  return monthKey(todayISO())
+}
+
+export function expensesInMonth(expenses: Expense[], month: string): Expense[] {
+  return expenses.filter((expense) => monthKey(expense.date) === month)
+}
+
+export function formatJalaliMonth(month: string): string {
+  const parts = jalaliParts(`${month}-01`)
+  return `${JALALI_MONTHS[parts.month - 1]} ${toPersianDigits(String(parts.year))}`
+}
+
+export function sumByCategory(expenses: Expense[]): Array<{ category: Category; amount: number; percent: number }> {
+  const total = calculateTotal(expenses)
+  return CATEGORIES.map((category) => {
+    const amount = expenses
+      .filter((expense) => expense.category === category)
+      .reduce((sum, expense) => sum + expense.amount, 0)
+    return { category, amount, percent: total === 0 ? 0 : (amount / total) * 100 }
+  }).filter((item) => item.amount > 0)
+}
+
+export function monthlyTotals(expenses: Expense[], count = 6): Array<{ month: string; amount: number }> {
+  const [year, month] = currentMonthKey().split('-').map(Number)
+  const months: string[] = []
+  for (let i = count - 1; i >= 0; i--) {
+    const date = new Date(year, month - 1 - i, 1)
+    months.push(isoOf(date).slice(0, 7))
+  }
+  return months.map((key) => ({ month: key, amount: calculateTotal(expensesInMonth(expenses, key)) }))
+}
+
+export type ExpenseFilter = {
+  query: string
+  category: Category | ''
+  month: string
+}
+
+export function filterExpenses(expenses: Expense[], filter: ExpenseFilter): Expense[] {
+  const query = normalizeDigits(filter.query.trim())
+  return expenses.filter((expense) => {
+    if (filter.category && expense.category !== filter.category) return false
+    if (filter.month && monthKey(expense.date) !== filter.month) return false
+    if (!query) return true
+    return (
+      normalizeDigits(expense.title).includes(query) ||
+      normalizeDigits(formatJalaliDate(expense.date)).includes(query) ||
+      normalizeDigits(expense.category).includes(query)
+    )
+  })
+}
+
+export function todayJalaliDay(): number {
+  return jalaliParts(todayISO()).day
+}
+
+export function availableMonths(expenses: Expense[]): string[] {
+  return [...new Set(expenses.map((expense) => monthKey(expense.date)))].sort((a, b) =>
+    b.localeCompare(a),
+  )
+}
+
+export type SortMode = 'newest' | 'oldest' | 'amount'
+
+export function sortExpensesBy(expenses: Expense[], mode: SortMode): Expense[] {
+  if (mode === 'amount') {
+    return [...expenses].sort((a, b) => b.amount - a.amount || b.date.localeCompare(a.date))
+  }
+  if (mode === 'oldest') {
+    return [...expenses].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
+  }
+  return sortExpenses(expenses)
+}
+
+export type Budgets = {
+  total: number
+  categories: Record<Category, number>
+}
+
+export function emptyBudgets(): Budgets {
+  return {
+    total: 0,
+    categories: Object.fromEntries(CATEGORIES.map((c) => [c, 0])) as Record<Category, number>,
+  }
+}
+
+function nonnegativeNumber(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0
+}
+
+export function normalizeBudgets(value: unknown): Budgets {
+  const result = emptyBudgets()
+  if (!value || typeof value !== 'object') return result
+  const raw = value as { total?: unknown; categories?: unknown }
+  result.total = nonnegativeNumber(raw.total)
+  if (raw.categories && typeof raw.categories === 'object') {
+    const categories = raw.categories as Record<string, unknown>
+    for (const category of CATEGORIES) {
+      result.categories[category] = nonnegativeNumber(categories[category])
+    }
+  }
+  return result
+}
+
+export function budgetUsage(spent: number, limit: number) {
+  const percent = limit > 0 ? (spent / limit) * 100 : 0
+  return {
+    percent,
+    remaining: limit - spent,
+    over: limit > 0 && spent > limit,
+    near: limit > 0 && spent >= limit * 0.8 && spent <= limit,
+  }
+}

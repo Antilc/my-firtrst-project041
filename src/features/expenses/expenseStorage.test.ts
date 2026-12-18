@@ -1,5 +1,5 @@
-import { loadExpenses, saveExpenses } from './expenseStorage.ts'
-import { CATEGORIES, isISODate, type Expense } from './expenseLogic.ts'
+import { loadBudgets, loadExpenses, loadTheme, saveBudgets, saveExpenses, saveTheme } from './expenseStorage.ts'
+import { CATEGORIES, emptyBudgets, isISODate, type Expense } from './expenseLogic.ts'
 
 function assert(condition: unknown, message: string): void {
   if (!condition) throw new Error(message)
@@ -62,4 +62,18 @@ export function runExpenseStorageTests(): void {
   const migrated = loadExpenses()
   assert(migrated.length === 1, 'invalid items should be filtered')
   assert(migrated[0].id === 'old' && migrated[0].date && isISODate(migrated[0].date), 'missing date should be normalized to ISO date')
+
+  assert(loadBudgets().total === 0, 'empty budgets should default to zero')
+  const budgets = emptyBudgets()
+  budgets.total = 3000000
+  budgets.categories.خوراک = 800000
+  saveBudgets(budgets)
+  const restored = loadBudgets()
+  assert(restored.total === 3000000 && restored.categories.خوراک === 800000, 'budgets should be restored')
+  storage.setItem('expense-lab:budgets', '{bad json')
+  assert(loadBudgets().total === 0, 'invalid budget JSON should be ignored')
+
+  assert(loadTheme() === 'light', 'theme should default to light')
+  saveTheme('dark')
+  assert(loadTheme() === 'dark', 'dark theme should be restored')
 }

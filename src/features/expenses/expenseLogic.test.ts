@@ -1,11 +1,24 @@
 import {
+  availableMonths,
+  budgetUsage,
   calculateTotal,
+  currentMonthKey,
+  emptyBudgets,
+  expensesInMonth,
+  filterExpenses,
   formatJalaliDate,
+  formatJalaliMonth,
   formatPersianDate,
   isISODate,
+  monthlyTotals,
+  monthKey,
+  normalizeBudgets,
   parseJalaliDate,
+  sortExpensesBy,
   sortExpenses,
+  sumByCategory,
   todayISO,
+  todayJalaliDay,
   updateExpense,
   validateExpenseDraft,
   type Expense,
@@ -51,12 +64,15 @@ export function runExpenseLogicTests(): void {
   }
   assert(formatJalaliDate('2026-12-10') === '۱۴۰۵/۰۹/۱۹', 'known jalali date should match')
   assert(formatPersianDate('2026-12-10') === '۱۹ آذر ۱۴۰۵', 'persian date should match')
+  assert(formatJalaliMonth('2026-12') === 'آذر ۱۴۰۵', 'jalali month should match')
+  assert(todayJalaliDay() >= 1 && todayJalaliDay() <= 31, 'today jalali day should be in range')
 
   const items = [
     { id: '1', title: 'الف', amount: 100, category: 'خوراک', date: '2026-04-01' },
     { id: '2', title: 'ب', amount: 250, category: 'حمل و نقل', date: '2026-04-02' },
+    { id: '3', title: 'ج', amount: 50, category: 'خوراک', date: '2026-05-02' },
   ] as Expense[]
-  assert(calculateTotal(items) === 350, 'total should sum amounts')
+  assert(calculateTotal(items) === 400, 'total should sum amounts')
   assert(calculateTotal([]) === 0, 'empty total should be zero')
 
   const updated = updateExpense(items[0], { title: 'جدید', amount: 200, category: 'خانه', date: '2026-04-03' })
@@ -69,9 +85,40 @@ export function runExpenseLogicTests(): void {
     { id: '3', title: 'وسط', amount: 3, category: 'خوراک', date: '2026-04-05' },
   ] as Expense[])
   assert(sorted.map((e) => e.id).join(',') === '2,3,1', 'sort should be newest date first')
+  assert(sortExpensesBy(items, 'oldest')[0].id === '1', 'oldest sort should work')
+  assert(sortExpensesBy(items, 'amount')[0].id === '2', 'amount sort should work')
 
   assert(isISODate('2026-04-10'), 'iso date should be valid')
   assert(!isISODate('2026-99-99'), 'impossible date should be invalid')
   assert(/^\d{4}-\d{2}-\d{2}$/.test(todayISO()), 'todayISO should be ISO date')
   assert(/^[۰-۹]{4}\/[۰-۹]{2}\/[۰-۹]{2}$/.test(formatJalaliDate(todayISO())), 'today jalali date should be formatted')
+
+  assert(monthKey('2026-04-10') === '2026-04', 'monthKey should slice ISO date')
+  assert(expensesInMonth(items, '2026-04').length === 2, 'expensesInMonth should filter by month')
+  assert(availableMonths(items).join(',') === '2026-05,2026-04', 'availableMonths should be unique and descending')
+
+  const slices = sumByCategory(items)
+  assert(slices.find((s) => s.category === 'خوراک')?.amount === 150, 'category sum should work')
+  assert(Math.abs(slices.reduce((sum, slice) => sum + slice.percent, 0) - 100) < 0.001, 'percents should add up')
+
+  const monthly = monthlyTotals(items, 6)
+  assert(monthly.length === 6, 'monthlyTotals should return requested count')
+  assert(monthly[monthly.length - 1].month === currentMonthKey(), 'last month should be current month')
+
+  assert(filterExpenses(items, { query: 'الف', category: '', month: '' }).length === 1, 'query should filter by title')
+  assert(filterExpenses(items, { query: '۱۴۰۵/۰۱/۱۲', category: '', month: '' }).length >= 1, 'persian query should filter by date')
+  assert(filterExpenses(items, { query: '', category: 'خوراک', month: '' }).length === 2, 'category filter should work')
+  assert(filterExpenses(items, { query: '', category: '', month: '2026-05' }).length === 1, 'month filter should work')
+
+  const empty = emptyBudgets()
+  assert(empty.total === 0 && Object.keys(empty.categories).length === 6, 'emptyBudgets should have all categories')
+  const normalized = normalizeBudgets({ total: 1000, categories: { خوراک: 500, bad: 9, خانه: -3 } })
+  assert(normalized.total === 1000 && normalized.categories.خوراک === 500 && normalized.categories.خانه === 0, 'budgets should be normalized')
+  assert(normalizeBudgets(null).total === 0, 'invalid budgets should be empty')
+
+  const usage = budgetUsage(80, 100)
+  assert(usage.percent === 80 && usage.near && !usage.over && usage.remaining === 20, 'near budget should be detected')
+  const over = budgetUsage(120, 100)
+  assert(over.over && over.remaining === -20, 'over budget should be detected')
+  assert(budgetUsage(50, 0).percent === 0, 'zero budget should not divide by zero')
 }
