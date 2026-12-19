@@ -1,7 +1,6 @@
-import { CATEGORY_COLORS } from '../categoryColors'
+import { categoryColor, type CategoryColors } from '../categoryColors'
 import { Icon } from '../components/Icon'
 import {
-  CATEGORIES,
   availableMonths,
   calculateTotal,
   currentMonthKey,
@@ -17,6 +16,8 @@ import {
 
 type Props = {
   expenses: Expense[]
+  categories: string[]
+  colors: CategoryColors
   filter: ExpenseFilter
   sort: SortMode
   onFilterChange: (filter: ExpenseFilter) => void
@@ -28,6 +29,8 @@ type Props = {
 
 export function ExpensesView({
   expenses,
+  categories,
+  colors,
   filter,
   sort,
   onFilterChange,
@@ -47,7 +50,7 @@ export function ExpensesView({
       <section className="panel">
         <div className="panel-head">
           <div>
-            <h2>همه هزینهها</h2>
+            <h2>همه هزینه‌ها</h2>
             <p>{visible.length.toLocaleString('fa-IR')} هزینه · جمع {total.toLocaleString('fa-IR')} تومان</p>
           </div>
           <button type="button" className="primary-button" onClick={onAdd}>
@@ -71,8 +74,8 @@ export function ExpensesView({
               value={filter.category}
               onChange={(e) => onFilterChange({ ...filter, category: e.target.value as Category | '' })}
             >
-              <option value="">همه دستهها</option>
-              {CATEGORIES.map((category) => (
+              <option value="">همه دسته‌ها</option>
+              {categories.map((category) => (
                 <option key={category} value={category}>{category}</option>
               ))}
             </select>
@@ -110,7 +113,7 @@ export function ExpensesView({
               <div className="table-row" key={expense.id}>
                 <strong className="row-title">{expense.title}</strong>
                 <span className="category-chip">
-                  <span className="dot" style={{ background: CATEGORY_COLORS[expense.category] }} />
+                  <span className="dot" style={{ background: categoryColor(expense.category, colors) }} />
                   {expense.category}
                 </span>
                 <span className="row-date">{formatPersianDate(expense.date)}</span>

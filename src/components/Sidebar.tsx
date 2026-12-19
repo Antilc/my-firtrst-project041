@@ -1,12 +1,14 @@
 import { Icon, type IconName } from './Icon'
 
-export type View = 'dashboard' | 'expenses' | 'budgets' | 'reports' | 'settings'
+export type View = 'dashboard' | 'expenses' | 'recurring' | 'budgets' | 'reports' | 'calendar' | 'settings'
 
 const NAV: Array<{ id: View; label: string; icon: IconName }> = [
   { id: 'dashboard', label: 'داشبورد', icon: 'dashboard' },
-  { id: 'expenses', label: 'هزینهها', icon: 'expenses' },
-  { id: 'budgets', label: 'بودجهها', icon: 'budgets' },
-  { id: 'reports', label: 'گزارشها', icon: 'reports' },
+  { id: 'expenses', label: 'هزینه‌ها', icon: 'expenses' },
+  { id: 'recurring', label: 'تکرار‌شونده', icon: 'repeat' },
+  { id: 'budgets', label: 'بودجه‌ها', icon: 'budgets' },
+  { id: 'reports', label: 'گزارش‌ها', icon: 'reports' },
+  { id: 'calendar', label: 'تقویم', icon: 'calendar' },
   { id: 'settings', label: 'تنظیمات', icon: 'settings' },
 ]
 

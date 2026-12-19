@@ -12,7 +12,7 @@ export function ExpenseList({ expenses, onEdit, onDelete }: Props) {
 
   return (
     <section className="list-section">
-      <h2>فهرست هزینهها</h2>
+      <h2>فهرست هزینه‌ها</h2>
       <p className="total">جمع کل: {calculateTotal(expenses).toLocaleString('fa-IR')} تومان</p>
       {ordered.length === 0 ? (
         <p className="empty">هنوز هزینه‌ای ثبت نشده است.</p>

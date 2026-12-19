@@ -2,9 +2,11 @@ import {
   availableMonths,
   budgetUsage,
   calculateTotal,
+  checkBudgetAlert,
   currentMonthKey,
   emptyBudgets,
   expensesInMonth,
+  isDefaultCategory,
   filterExpenses,
   formatJalaliDate,
   formatJalaliMonth,
@@ -13,6 +15,7 @@ import {
   monthlyTotals,
   monthKey,
   normalizeBudgets,
+  normalizeCategories,
   parseJalaliDate,
   sortExpensesBy,
   sortExpenses,
@@ -115,6 +118,26 @@ export function runExpenseLogicTests(): void {
   const normalized = normalizeBudgets({ total: 1000, categories: { خوراک: 500, bad: 9, خانه: -3 } })
   assert(normalized.total === 1000 && normalized.categories.خوراک === 500 && normalized.categories.خانه === 0, 'budgets should be normalized')
   assert(normalizeBudgets(null).total === 0, 'invalid budgets should be empty')
+
+  const custom = normalizeCategories(['  کتاب  ', 'کتاب', '', 'ورزش', 42])
+  assert(custom[0] === 'کتاب' && custom.includes('ورزش'), 'custom categories should be cleaned and unique')
+  assert(custom.length === 8 && isDefaultCategory('خوراک') && !isDefaultCategory('کتاب'), 'defaults should always be included')
+  assert(
+    validateExpenseDraft({ title: 'کتاب', amount: '10', category: 'کتاب', date: '۱۴۰۵/۰۹/۲۹' }, custom).ok,
+    'custom category should pass validation',
+  )
+  assert(
+    !validateExpenseDraft({ title: 'x', amount: '10', category: 'ناشناخته', date: '۱۴۰۵/۰۹/۲۹' }, custom).ok,
+    'unknown category should still fail',
+  )
+  const customBudgets = normalizeBudgets({ total: 100, categories: { کتاب: 50 } }, custom)
+  assert(customBudgets.categories.کتاب === 50 && Object.keys(customBudgets.categories).length === 8, 'budgets should follow custom categories')
+
+  assert(checkBudgetAlert(0, 50, 100) === null, 'no alert below threshold')
+  assert(checkBudgetAlert(79, 80, 100)?.level === 'near', '80 percent should warn')
+  assert(checkBudgetAlert(100, 110, 100)?.level === 'over', 'crossing limit should warn')
+  assert(checkBudgetAlert(120, 130, 100) === null, 'already over budget should not warn again')
+  assert(checkBudgetAlert(0, 500, 0) === null, 'zero limit should not warn')
 
   const usage = budgetUsage(80, 100)
   assert(usage.percent === 80 && usage.near && !usage.over && usage.remaining === 20, 'near budget should be detected')

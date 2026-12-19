@@ -14,6 +14,9 @@ const PATHS = {
   close: 'M6 6l12 12 M18 6L6 18',
   arrow: 'M5 12h14 M13 6l6 6-6 6',
   download: 'M12 3v12 M7 10l5 5 5-5 M4 21h16',
+  upload: 'M12 21V9 M7 14l5-5 5 5 M4 3h16',
+  repeat: 'M17 2l4 4-4 4 M3 11V9a3 3 0 0 1 3-3h15 M7 22l-4-4 4-4 M21 13v2a3 3 0 0 1-3 3H3',
+  calendar: 'M4 5h16v16H4z M4 9h16 M8 3v4 M16 3v4',
 } as const
 
 export type IconName = keyof typeof PATHS

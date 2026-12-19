@@ -1,4 +1,7 @@
-import { loadBudgets, loadExpenses, loadTheme, saveBudgets, saveExpenses, saveTheme } from './expenseStorage.ts'
+import {
+  loadBudgets, loadCategories, loadCategoryColors, loadExpenses, loadSyncConfig, loadTheme,
+  saveBudgets, saveCategories, saveCategoryColors, saveExpenses, saveSyncConfig, saveTheme,
+} from './expenseStorage.ts'
 import { CATEGORIES, emptyBudgets, isISODate, type Expense } from './expenseLogic.ts'
 
 function assert(condition: unknown, message: string): void {
@@ -72,6 +75,28 @@ export function runExpenseStorageTests(): void {
   assert(restored.total === 3000000 && restored.categories.خوراک === 800000, 'budgets should be restored')
   storage.setItem('expense-lab:budgets', '{bad json')
   assert(loadBudgets().total === 0, 'invalid budget JSON should be ignored')
+
+  const categories = loadCategories()
+  assert(categories.length === 6, 'default categories should be loaded')
+  saveCategories(['کتاب', 'ورزش'])
+  const restoredCategories = loadCategories()
+  assert(restoredCategories.includes('کتاب') && restoredCategories.length === 8, 'custom categories should be restored with defaults')
+
+  const customBudgets = emptyBudgets(restoredCategories)
+  customBudgets.categories.کتاب = 150000
+  saveBudgets(customBudgets)
+  const restoredCustomBudgets = loadBudgets(restoredCategories)
+  assert(restoredCustomBudgets.categories.کتاب === 150000, 'custom category budgets should be restored')
+
+  assert(Object.keys(loadCategoryColors()).length === 0, 'no color overrides by default')
+  saveCategoryColors({ کتاب: '#123456', bad: 'not-a-color' })
+  const colors = loadCategoryColors()
+  assert(colors.کتاب === '#123456' && !colors.bad, 'only valid color overrides should be restored')
+
+  assert(loadSyncConfig().url === '', 'sync config should be empty by default')
+  saveSyncConfig({ url: 'https://demo.supabase.co', anonKey: 'key', email: 'a@b.com' })
+  const restoredSync = loadSyncConfig()
+  assert(restoredSync.url === 'https://demo.supabase.co' && restoredSync.email === 'a@b.com', 'sync config should be restored')
 
   assert(loadTheme() === 'light', 'theme should default to light')
   saveTheme('dark')

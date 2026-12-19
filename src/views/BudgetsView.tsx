@@ -1,9 +1,8 @@
-import { CATEGORY_COLORS } from '../categoryColors'
+import { categoryColor, type CategoryColors } from '../categoryColors'
 import { Icon } from '../components/Icon'
 import {
   budgetUsage,
   calculateTotal,
-  CATEGORIES,
   currentMonthKey,
   expensesInMonth,
   sumByCategory,
@@ -14,15 +13,17 @@ import {
 
 type Props = {
   expenses: Expense[]
+  categories: string[]
+  colors: CategoryColors
   budgets: Budgets
   onChange: (budgets: Budgets) => void
 }
 
-export function BudgetsView({ expenses, budgets, onChange }: Props) {
+export function BudgetsView({ expenses, categories, colors, budgets, onChange }: Props) {
   const monthExpenses = expensesInMonth(expenses, currentMonthKey())
   const spent = calculateTotal(monthExpenses)
   const total = budgetUsage(spent, budgets.total)
-  const byCategory = sumByCategory(monthExpenses)
+  const byCategory = sumByCategory(monthExpenses, categories)
   const spentByCategory = (category: Category) =>
     byCategory.find((item) => item.category === category)?.amount ?? 0
 
@@ -79,12 +80,12 @@ export function BudgetsView({ expenses, budgets, onChange }: Props) {
           </div>
         </div>
         <div className="budget-list">
-          {CATEGORIES.map((category) => {
+          {categories.map((category) => {
             const limit = budgets.categories[category]
             const usage = budgetUsage(spentByCategory(category), limit)
             return (
               <div className={`budget-row${usage.over ? ' over' : ''}`} key={category}>
-                <span className="dot large" style={{ background: CATEGORY_COLORS[category] }} />
+                <span className="dot large" style={{ background: categoryColor(category, colors) }} />
                 <div className="budget-info">
                   <strong>{category}</strong>
                   <span>{spentByCategory(category).toLocaleString('fa-IR')} تومان مصرف</span>
@@ -114,7 +115,7 @@ export function BudgetsView({ expenses, budgets, onChange }: Props) {
           })}
         </div>
       </section>
-      <p className="hint-line"><Icon name="budgets" size={16} /> بودجهها فقط روی همین دستگاه ذخیره می‌شوند و به‌صورت خودکار خالی نمی‌شوند.</p>
+      <p className="hint-line"><Icon name="budgets" size={16} /> بودجه‌ها فقط روی همین دستگاه ذخیره می‌شوند و به‌صورت خودکار خالی نمی‌شوند.</p>
     </div>
   )
 }

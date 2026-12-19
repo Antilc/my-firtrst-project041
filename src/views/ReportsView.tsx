@@ -1,4 +1,4 @@
-import { CATEGORY_COLORS } from '../categoryColors'
+import { categoryColor, type CategoryColors } from '../categoryColors'
 import { DonutChart } from '../components/DonutChart'
 import { MonthlyBars } from '../components/MonthlyBars'
 import {
@@ -13,12 +13,14 @@ import {
 
 type Props = {
   expenses: Expense[]
+  categories: string[]
+  colors: CategoryColors
 }
 
-export function ReportsView({ expenses }: Props) {
+export function ReportsView({ expenses, categories, colors }: Props) {
   const allTotal = calculateTotal(expenses)
-  const allSlices = sumByCategory(expenses)
-  const monthSlices = sumByCategory(expensesInMonth(expenses, currentMonthKey()))
+  const allSlices = sumByCategory(expenses, categories)
+  const monthSlices = sumByCategory(expensesInMonth(expenses, currentMonthKey()), categories)
   const monthExpenses = expensesInMonth(expenses, currentMonthKey())
   const top = sortExpensesBy(expenses, 'amount').slice(0, 5)
 
@@ -26,8 +28,8 @@ export function ReportsView({ expenses }: Props) {
     <div className="view-stack">
       <div className="two-column">
         <section className="panel">
-          <div className="panel-head"><h2>توزیع کل هزینهها</h2></div>
-          <DonutChart slices={allSlices} total={allTotal} label="جمع کل" />
+          <div className="panel-head"><h2>توزیع کل هزینه‌ها</h2></div>
+          <DonutChart slices={allSlices} colors={colors} total={allTotal} label="جمع کل" />
         </section>
         <section className="panel">
           <div className="panel-head"><h2>روند شش ماه اخیر</h2></div>
@@ -44,10 +46,10 @@ export function ReportsView({ expenses }: Props) {
             <ul className="report-list">
               {monthSlices.map((slice) => (
                 <li key={slice.category}>
-                  <span className="dot" style={{ background: CATEGORY_COLORS[slice.category] }} />
+                  <span className="dot" style={{ background: categoryColor(slice.category, colors) }} />
                   <span>{slice.category}</span>
                   <span className="report-bar">
-                    <i style={{ width: `${slice.percent}%`, background: CATEGORY_COLORS[slice.category] }} />
+                    <i style={{ width: `${slice.percent}%`, background: categoryColor(slice.category, colors) }} />
                   </span>
                   <strong>{slice.amount.toLocaleString('fa-IR')}</strong>
                 </li>
@@ -56,17 +58,17 @@ export function ReportsView({ expenses }: Props) {
           )}
         </section>
         <section className="panel">
-          <div className="panel-head"><h2>پرمصرف‌ترین هزینهها</h2></div>
+          <div className="panel-head"><h2>پرمصرف‌ترین هزینه‌ها</h2></div>
           {top.length === 0 ? (
             <p className="empty">هنوز هزینه‌ای ثبت نشده است.</p>
           ) : (
             <ul className="report-list">
               {top.map((expense) => (
                 <li key={expense.id}>
-                  <span className="dot" style={{ background: CATEGORY_COLORS[expense.category] }} />
+                  <span className="dot" style={{ background: categoryColor(expense.category, colors) }} />
                   <span>{expense.title}</span>
                   <span className="report-bar">
-                    <i style={{ width: `${(expense.amount / Math.max(1, top[0].amount)) * 100}%`, background: CATEGORY_COLORS[expense.category] }} />
+                    <i style={{ width: `${(expense.amount / Math.max(1, top[0].amount)) * 100}%`, background: categoryColor(expense.category, colors) }} />
                   </span>
                   <strong>{expense.amount.toLocaleString('fa-IR')}</strong>
                 </li>
@@ -75,7 +77,7 @@ export function ReportsView({ expenses }: Props) {
           )}
         </section>
       </div>
-      <p className="hint-line">گزارشها بر اساس هزینه‌های ذخیره‌شده در همین مرورگر محاسبه می‌شوند ({monthExpenses.length} هزینه در ماه جاری).</p>
+      <p className="hint-line">گزارش‌ها بر اساس هزینه‌های ذخیره‌شده در همین مرورگر محاسبه می‌شوند ({monthExpenses.length} هزینه در ماه جاری).</p>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { CATEGORY_COLORS } from '../categoryColors'
+import { categoryColor, type CategoryColors } from '../categoryColors'
 import { DonutChart } from '../components/DonutChart'
 import { Icon, type IconName } from '../components/Icon'
 import { MonthlyBars } from '../components/MonthlyBars'
@@ -19,6 +19,8 @@ import {
 
 type Props = {
   expenses: Expense[]
+  categories: string[]
+  colors: CategoryColors
   budgets: Budgets
   onAdd: () => void
   onEdit: (expense: Expense) => void
@@ -26,13 +28,13 @@ type Props = {
   onGoExpenses: () => void
 }
 
-export function DashboardView({ expenses, budgets, onAdd, onEdit, onGoBudgets, onGoExpenses }: Props) {
+export function DashboardView({ expenses, categories, colors, budgets, onAdd, onEdit, onGoBudgets, onGoExpenses }: Props) {
   const monthExpenses = expensesInMonth(expenses, currentMonthKey())
   const monthTotal = calculateTotal(monthExpenses)
   const todayTotal = calculateTotal(expenses.filter((expense) => expense.date === todayISO()))
   const average = monthTotal / Math.max(1, todayJalaliDay())
   const budget = budgetUsage(monthTotal, budgets.total)
-  const slices = sumByCategory(monthExpenses)
+  const slices = sumByCategory(monthExpenses, categories)
   const recent = sortExpensesBy(expenses, 'newest').slice(0, 5)
 
   const stats: Array<{ label: string; value: string; hint: string; icon: IconName; tone: string }> = [
@@ -50,7 +52,7 @@ export function DashboardView({ expenses, budgets, onAdd, onEdit, onGoBudgets, o
 
   return (
     <div className="view-stack">
-      <section className="stat-grid" aria-label="خلاصه هزینهها">
+      <section className="stat-grid" aria-label="خلاصه هزینه‌ها">
         {stats.map((stat) => (
           <article className={`stat-card tone-${stat.tone}`} key={stat.label}>
             <span className="stat-icon"><Icon name={stat.icon} /></span>
@@ -92,7 +94,7 @@ export function DashboardView({ expenses, budgets, onAdd, onEdit, onGoBudgets, o
       <div className="two-column">
         <section className="panel">
           <div className="panel-head"><h2>توزیع هزینه‌های ماه</h2></div>
-          <DonutChart slices={slices} total={monthTotal} label="هزینه ماه" />
+          <DonutChart slices={slices} colors={colors} total={monthTotal} label="هزینه ماه" />
         </section>
         <section className="panel">
           <div className="panel-head"><h2>روند شش ماه اخیر</h2></div>
@@ -102,8 +104,8 @@ export function DashboardView({ expenses, budgets, onAdd, onEdit, onGoBudgets, o
 
       <section className="panel">
         <div className="panel-head">
-          <h2>آخرین هزینهها</h2>
-          <button type="button" className="text-button" onClick={onGoExpenses}>همه هزینهها</button>
+          <h2>آخرین هزینه‌ها</h2>
+          <button type="button" className="text-button" onClick={onGoExpenses}>همه هزینه‌ها</button>
         </div>
         {recent.length === 0 ? (
           <div className="empty-state">
@@ -115,7 +117,7 @@ export function DashboardView({ expenses, budgets, onAdd, onEdit, onGoBudgets, o
           <ul className="recent-list">
             {recent.map((expense) => (
               <li key={expense.id}>
-                <span className="dot" style={{ background: CATEGORY_COLORS[expense.category] }} />
+                <span className="dot" style={{ background: categoryColor(expense.category, colors) }} />
                 <div className="recent-main">
                   <strong>{expense.title}</strong>
                   <span>{expense.category} · {formatPersianDate(expense.date)}</span>

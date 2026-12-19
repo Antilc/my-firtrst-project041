@@ -1,7 +1,7 @@
 import type { Category } from '../features/expenses/expenseLogic'
-import { CATEGORIES } from '../features/expenses/expenseLogic'
 
 type Props = {
+  categories: readonly string[]
   title: string
   amount: string
   category: Category
@@ -17,6 +17,7 @@ type Props = {
 }
 
 export function ExpenseForm({
+  categories,
   title,
   amount,
   category,
@@ -62,7 +63,7 @@ export function ExpenseForm({
           value={category}
           onChange={(e) => onCategoryChange(e.target.value as Category)}
         >
-          {CATEGORIES.map((c) => (
+          {categories.map((c) => (
             <option key={c} value={c}>
               {c}
             </option>

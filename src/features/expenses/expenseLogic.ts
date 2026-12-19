@@ -1,6 +1,29 @@
-export const CATEGORIES = ['خوراک', 'حمل و نقل', 'خانه', 'سلامت', 'تفریح', 'سایر'] as const
+export const DEFAULT_CATEGORIES = ['خوراک', 'حمل و نقل', 'خانه', 'سلامت', 'تفریح', 'سایر'] as const
 
-export type Category = (typeof CATEGORIES)[number]
+/** پیش‌فرضها همیشه موجودند؛ کاربر می تواند دسته‌های دیگری هم اضافه کند. */
+export const CATEGORIES: string[] = [...DEFAULT_CATEGORIES]
+
+/** نام دسته می تواند سفارشی باشد، بنابراین نوع آن رشته است. */
+export type Category = string
+
+export function normalizeCategories(value: unknown): string[] {
+  const result: string[] = []
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      if (typeof item !== 'string') continue
+      const name = item.trim().slice(0, 24)
+      if (name && !result.includes(name)) result.push(name)
+    }
+  }
+  for (const category of DEFAULT_CATEGORIES) {
+    if (!result.includes(category)) result.push(category)
+  }
+  return result
+}
+
+export function isDefaultCategory(name: string): boolean {
+  return (DEFAULT_CATEGORIES as readonly string[]).includes(name)
+}
 
 export type Expense = {
   id: string
@@ -87,6 +110,28 @@ function isJalaliLeap(jalaliYear: number): boolean {
   return parts.year === jalaliYear && parts.month === 12 && parts.day === 30
 }
 
+export function jalaliMonthLength(year: number, month: number): number {
+  if (month < 1 || month > 12) return 0
+  if (month <= 6) return 31
+  if (month <= 11) return 30
+  return isJalaliLeap(year) ? 30 : 29
+}
+
+/** تبدیل تاریخ شمسی به ISO (میلادی) بدون وابستگی به ورودی رشتهیی کاربر. */
+export function jalaliToISO(year: number, month: number, day: number): string | null {
+  if (year < 1300 || year > 1500 || month < 1 || month > 12 || day < 1) return null
+  const start = nowruzISO(year)
+  if (!start) return null
+  const clampedDay = Math.min(day, jalaliMonthLength(year, month))
+  const [y, m, d] = start.split('-').map(Number)
+  const dayOfYear = (month <= 6 ? (month - 1) * 31 : month <= 11 ? 186 + (month - 7) * 30 : 336) + clampedDay - 1
+  return isoOf(new Date(y, m - 1, d + dayOfYear))
+}
+
+export function jalaliDateParts(iso: string): { year: number; month: number; day: number } {
+  return jalaliParts(iso)
+}
+
 export function todayISO(): string {
   const now = new Date()
   return isoOf(now)
@@ -127,19 +172,15 @@ export function parseJalaliDate(value: string): string | null {
   const year = Number(match[1])
   const month = Number(match[2])
   const day = Number(match[3])
-  if (year < 1300 || year > 1500 || month < 1 || month > 12 || day < 1) return null
-
-  const monthLength = month <= 6 ? 31 : month <= 11 ? 30 : isJalaliLeap(year) ? 30 : 29
-  if (day > monthLength) return null
-
-  const start = nowruzISO(year)
-  if (!start) return null
-  const [y, m, d] = start.split('-').map(Number)
-  const dayOfYear = (month <= 6 ? (month - 1) * 31 : month <= 11 ? 186 + (month - 7) * 30 : 336) + day - 1
-  return isoOf(new Date(y, m - 1, d + dayOfYear))
+  const iso = jalaliToISO(year, month, day)
+  if (!iso || jalaliDateParts(iso).day !== day) return null
+  return iso
 }
 
-export function validateExpenseDraft(draft: ExpenseDraft): ValidationResult {
+export function validateExpenseDraft(
+  draft: ExpenseDraft,
+  categories: readonly string[] = CATEGORIES,
+): ValidationResult {
   const title = draft.title.trim()
   if (!title) {
     return { ok: false, error: 'عنوان هزینه را وارد کنید.' }
@@ -155,7 +196,7 @@ export function validateExpenseDraft(draft: ExpenseDraft): ValidationResult {
     return { ok: false, error: 'مبلغ باید یک عدد صحیح و مثبت (تومان) باشد.' }
   }
 
-  const category = CATEGORIES.find((c) => c === draft.category)
+  const category = categories.find((c) => c === draft.category)
   if (!category) {
     return { ok: false, error: 'دسته‌بندی را انتخاب کنید.' }
   }
@@ -207,9 +248,16 @@ export function formatJalaliMonth(month: string): string {
   return `${JALALI_MONTHS[parts.month - 1]} ${toPersianDigits(String(parts.year))}`
 }
 
-export function sumByCategory(expenses: Expense[]): Array<{ category: Category; amount: number; percent: number }> {
+export function formatJalaliYearMonth(year: number, month: number): string {
+  return `${JALALI_MONTHS[month - 1]} ${toPersianDigits(String(year))}`
+}
+
+export function sumByCategory(
+  expenses: Expense[],
+  categories: readonly string[] = CATEGORIES,
+): Array<{ category: Category; amount: number; percent: number }> {
   const total = calculateTotal(expenses)
-  return CATEGORIES.map((category) => {
+  return categories.map((category) => {
     const amount = expenses
       .filter((expense) => expense.category === category)
       .reduce((sum, expense) => sum + expense.amount, 0)
@@ -271,13 +319,13 @@ export function sortExpensesBy(expenses: Expense[], mode: SortMode): Expense[] {
 
 export type Budgets = {
   total: number
-  categories: Record<Category, number>
+  categories: Record<string, number>
 }
 
-export function emptyBudgets(): Budgets {
+export function emptyBudgets(categories: readonly string[] = CATEGORIES): Budgets {
   return {
     total: 0,
-    categories: Object.fromEntries(CATEGORIES.map((c) => [c, 0])) as Record<Category, number>,
+    categories: Object.fromEntries(categories.map((c) => [c, 0])),
   }
 }
 
@@ -285,15 +333,15 @@ function nonnegativeNumber(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0
 }
 
-export function normalizeBudgets(value: unknown): Budgets {
-  const result = emptyBudgets()
+export function normalizeBudgets(value: unknown, categories: readonly string[] = CATEGORIES): Budgets {
+  const result = emptyBudgets(categories)
   if (!value || typeof value !== 'object') return result
   const raw = value as { total?: unknown; categories?: unknown }
   result.total = nonnegativeNumber(raw.total)
   if (raw.categories && typeof raw.categories === 'object') {
-    const categories = raw.categories as Record<string, unknown>
-    for (const category of CATEGORIES) {
-      result.categories[category] = nonnegativeNumber(categories[category])
+    const stored = raw.categories as Record<string, unknown>
+    for (const category of categories) {
+      result.categories[category] = nonnegativeNumber(stored[category])
     }
   }
   return result
@@ -307,4 +355,23 @@ export function budgetUsage(spent: number, limit: number) {
     over: limit > 0 && spent > limit,
     near: limit > 0 && spent >= limit * 0.8 && spent <= limit,
   }
+}
+
+export type BudgetAlert = {
+  level: 'near' | 'over'
+  message: string
+}
+
+/** تنها هنگامی که ثبت هزینه‌ای تازه باعث عبور از آستانه شود هشدار می‌دهد. */
+export function checkBudgetAlert(before: number, after: number, limit: number): BudgetAlert | null {
+  if (limit <= 0) return null
+  const threshold = limit * 0.8
+  const money = (value: number) => Math.abs(Math.round(value)).toLocaleString('fa-IR')
+  if (before <= limit && after > limit) {
+    return { level: 'over', message: `از حد بودجه ${money(limit)} تومان عبور کردید (${money(after - limit)} تومان تجاوز).` }
+  }
+  if (before < threshold && after >= threshold && after <= limit) {
+    return { level: 'near', message: `به ${money(limit - after)} تومان از بودجه ماهانه باقی مانده است.` }
+  }
+  return null
 }

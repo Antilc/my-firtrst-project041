@@ -1,58 +1,69 @@
-# Expense Lab (step 1)
+# Expense Lab — هزینه‌یار
 
-Small RTL personal expense app scaffolded with React + TypeScript + Vite.
+A Persian RTL personal expense dashboard built with React + TypeScript + Vite. No backend is required for local use: expenses, budgets, categories, recurring rules and theme live in `localStorage`.
 
-## Current status (step 4)
-- Add expense: title, positive integer amount (tomans), category
-- Show expense list, total amount, and delete button for each expense
-- Expenses are saved in browser localStorage and restored after refresh
-- Input validation and mobile-friendly responsive layout
-- No server, no database, no authentication
+## Features
+
+- Fast expense entry with Jalali (Persian) date input and validation
+- Edit, delete with undo toast, search, category/month filters and sorting
+- Dashboard: today/month totals, daily average, budget progress, donut chart, six-month bars
+- Budgets: monthly total and per-category limits with near/over warnings
+- Custom categories with user-selected colors (defaults are always kept)
+- Recurring expenses: monthly Jalali rules, materialized automatically on load
+- Instant budget alert when a newly added expense crosses 80% or 100% of the budget
+- Jalali calendar heatmap + end-of-month forecast and previous-month comparison
+- JSON backup/restore (full state) and CSV export for spreadsheets
+- Optional Supabase cloud sync (email/password, no extra dependency)
+- Dark mode, PWA manifest/service worker, mouse-reactive wallpaper, favicon
 
 ## Local run
+
 ```bash
 npm install
 npm run dev
 ```
-Then open the URL shown (usually `http://localhost:5173`).
+
+Open the printed URL (usually `http://localhost:5173`).
 
 ## Production build
+
 ```bash
 npm run build
 ```
-Output directory: `dist`
+
+Output directory: `dist`.
 
 ## Tests
+
 ```bash
 npm test
 ```
 
-## Acceptance criteria (step 1)
-1. Submitting a valid title, positive integer amount, and category shows the item in the list immediately.
-2. Empty/invalid/zero/negative amounts are rejected with a short error message.
-3. Added expenses are visible during the same page session.
+Covers domain logic, storage normalization, backup/CSV, recurring rules, Jalali calendar/forecast and sync helpers.
 
-## Step 2 acceptance criteria
-1. The total shows the sum of all current expenses and updates after add/delete.
-2. Each expense has a delete button; clicking it removes that item from the list.
+## Architecture
 
-## Step 3 acceptance criteria
-1. Added expenses persist in localStorage and appear again after page refresh.
-2. Deleting an expense updates both the list and the persisted data.
+- `src/features/expenses/expenseLogic.ts` — pure domain logic (dates, validation, totals, budgets)
+- `src/features/expenses/expenseStorage.ts` — `localStorage` persistence and normalization
+- `src/features/expenses/{backup,recurring,calendar,sync}.ts` — pure helpers for each feature
+- `src/views/` and `src/components/` — UI only
+- `src/index.css` — styling and RTL/dark-mode tokens
 
-## Step 4 acceptance criteria
-1. Invalid amounts (empty, zero, negative, non-integer, non-numeric) are rejected with a visible message.
-2. On narrow screens, the form and expense rows remain readable and usable.
-3. Final checks pass: `npm test` and `npm run build`.
+## Supabase sync setup (optional)
 
-## Publishing to Vercel (static)
-1. Create a GitHub repository and push this project to it.
-2. In Vercel, choose **Add New -> Project** and import that GitHub repository.
-3. Vercel should detect Vite. If not, set:
-   - Framework preset: Vite
-   - Build command: `npm run build`
-   - Output directory: `dist`
-4. Deploy, then open the published URL on both desktop and mobile.
-5. Test manually: add an expense, delete an expense, and refresh the page.
+1. Create a Supabase project.
+2. Run [`supabase/schema.sql`](supabase/schema.sql) in the SQL editor. It creates one `expense_lab_state` table with RLS so each authenticated user can only read/write their own row.
+3. In the app, open **Settings → Cloud sync** and enter:
+   - Project URL (`https://xxxx.supabase.co`)
+   - Public `anon` key (safe for client-side use; RLS is the real guard)
+   - Email and password, then press **Sign in** or **Create account**
+4. Use **Push to cloud** / **Pull from cloud**. The password is never persisted in the browser; only URL, anon key and email are stored locally.
 
-Note: delete and persistence (`localStorage`) are planned for later steps; do not consider the published version final until those steps are implemented and verified.
+Never put a service-role key or database password in this project.
+
+## Publishing to Vercel
+
+1. Push this repository to GitHub.
+2. In Vercel, **Add New → Project** and import the repo.
+3. Framework preset: Vite; build command `npm run build`; output directory `dist`.
+4. Deploy and verify add/edit/delete, backup export/import and the mobile layout.
